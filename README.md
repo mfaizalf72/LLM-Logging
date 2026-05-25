@@ -324,6 +324,6 @@ For production, the main changes would be:
 12. Archive and unarchive the conversation.
 13. Switch to Anthropic without an API key and send a message to show friendly error logging.
 
-## Submission
+## Demo Video
 
-Send the GitHub repository, architecture notes, and demo link to `work@ollive.ai`.
+Demo: https://drive.google.com/file/d/1MBXKzGz_R_ctmnmzix6XRQ4NobceADDX/view?usp=sharing
