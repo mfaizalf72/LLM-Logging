@@ -3,11 +3,16 @@ const cors = require('cors');
 const requestLogger = require('./middleware/requestLogger');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
-// Routes
+// Existing Routes
 const conversationsRouter = require('./routes/conversations');
 const chatRouter = require('./routes/chat');
 const ingestRouter = require('./routes/ingest');
 const metricsRouter = require('./routes/metrics');
+
+// New Auth Route
+const authRouter = require('./routes/authRoutes');
+const documentRouter = require('./routes/documentRoutes');
+const ragRouter = require('./routes/ragRoutes');
 
 function createApp() {
   const app = express();
@@ -37,12 +42,17 @@ function createApp() {
   });
 
   // API routes
+  app.use('/api/auth', authRouter);
+
   app.use('/api/conversations', conversationsRouter);
   app.use('/api/messages', require('./routes/messages'));
   app.use('/api/chat', chatRouter);
   app.use('/api/ingest', ingestRouter);
   app.use('/api/logs', require('./routes/logs'));
   app.use('/api/metrics', metricsRouter);
+
+  app.use('/api/documents', documentRouter);
+  app.use('/api/rag', ragRouter);
 
   // 404 + error handlers
   app.use(notFoundHandler);

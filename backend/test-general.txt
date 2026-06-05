@@ -1,0 +1,4 @@
+General Security Policy:
+All employees must follow company security guidelines.
+Employees should not share passwords and must report suspicious activity.
+This document is accessible to all employees.

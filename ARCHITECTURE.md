@@ -1,5 +1,72 @@
 # Architecture Notes
 
+Enterprise RAG Architecture Upgrade
+
+New RAG + RBAC Flow
+
+User logs in
+↓
+JWT token generated
+↓
+User role identified
+↓
+Document uploaded with department metadata
+↓
+Document split into chunks
+↓
+User asks a question
+↓
+RBAC layer checks allowed departments
+↓
+Retriever searches only authorized chunks
+↓
+Answer returned with citations
+↓
+Audit log saved
+
+Access Control
+
+admin       → general, hr, finance, engineering, compliance
+finance     → general, finance
+hr          → general, hr
+engineering → general, engineering
+compliance  → general, compliance
+employee    → general
+
+Main New Files
+
+auth.js          → JWT login and token verification
+rbac.js          → Role-based access rules
+upload.js        → Document upload and ingestion
+chunker.js       → Document chunking
+retriever.js     → Authorized chunk search
+ragController.js → RAG response and audit logs
+
+Security Rule
+
+RBAC is applied before retrieval. Unauthorized chunks are never sent to answer generation.
+
+Check everything before commit
+
+Run:
+
+git status
+
+You should see modified/new files like:
+
+README.md
+ARCHITECTURE.md
+backend/src/auth.js
+backend/src/rbac.js
+backend/src/upload.js
+backend/src/retriever.js
+backend/src/ragController.js
+backend/src/routes/authRoutes.js
+backend/src/routes/documentRoutes.js
+backend/src/routes/ragRoutes.js
+backend/src/app.js
+backend/src/db/index.js
+
 ## System Overview
 
 InferenceIQ is a full-stack LLM observability demo with five main parts:

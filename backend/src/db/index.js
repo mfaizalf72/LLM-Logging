@@ -119,6 +119,52 @@ CREATE INDEX IF NOT EXISTS idx_logs_provider ON inference_logs(provider);
 CREATE INDEX IF NOT EXISTS idx_logs_status ON inference_logs(status);
 CREATE INDEX IF NOT EXISTS idx_conv_status ON conversations(status);
 CREATE INDEX IF NOT EXISTS idx_conv_created ON conversations(created_at);
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  role TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  filename TEXT NOT NULL,
+  source_type TEXT NOT NULL,
+  department TEXT NOT NULL,
+  allowed_roles TEXT NOT NULL,
+  sensitivity_level TEXT DEFAULT 'internal',
+  uploaded_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS document_chunks (
+  id TEXT PRIMARY KEY,
+  document_id TEXT NOT NULL,
+  chunk_text TEXT NOT NULL,
+  chunk_index INTEGER NOT NULL,
+  department TEXT NOT NULL,
+  allowed_roles TEXT NOT NULL,
+  source_title TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT,
+  user_role TEXT NOT NULL,
+  query TEXT NOT NULL,
+  response TEXT NOT NULL,
+  accessed_sources TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_documents_department ON documents(department);
+CREATE INDEX IF NOT EXISTS idx_chunks_document ON document_chunks(document_id);
+CREATE INDEX IF NOT EXISTS idx_chunks_department ON document_chunks(department);
+CREATE INDEX IF NOT EXISTS idx_audit_user ON audit_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_logs(created_at);
 `;
 
 async function initDb() {
@@ -150,8 +196,40 @@ async function initDb() {
   runMigrations();
 
   seedProviderConfigs();
+  seedDemoUsers();
   saveDb();
   logger.info('Database initialized successfully');
+}
+
+function seedDemoUsers() {
+  try {
+    const { v4: uuidv4 } = require('uuid');
+    const now = new Date().toISOString();
+
+    const users = [
+      ['Admin User', 'admin@company.com', 'admin123', 'admin'],
+      ['Finance User', 'finance@company.com', 'finance123', 'finance'],
+      ['HR User', 'hr@company.com', 'hr123', 'hr'],
+      ['Engineering User', 'engineering@company.com', 'eng123', 'engineering'],
+      ['Employee User', 'employee@company.com', 'employee123', 'employee'],
+    ];
+
+    for (const [name, email, password, role] of users) {
+      const stmt = db.prepare('SELECT id FROM users WHERE email = ?');
+      stmt.bind([email]);
+      const exists = stmt.step();
+      stmt.free();
+
+      if (!exists) {
+        db.run(
+          'INSERT INTO users VALUES (?,?,?,?,?,?)',
+          [uuidv4(), name, email, password, role, now]
+        );
+      }
+    }
+  } catch (err) {
+    logger.warn(`User seed: ${err.message}`);
+  }
 }
 
 function runMigrations() {
